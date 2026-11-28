@@ -18,9 +18,11 @@ jobs:
       - name: Build
         shell: bash
         run: buildozer -v android debug 2>&1 | tee build.log
-      - name: Show last lines
+      - name: Show error
         if: failure()
-        run: tail -n 40 build.log
+        run: |
+          n=$(grep -n "# Command failed" build.log | head -1 | cut -d: -f1)
+          sed -n "$((n-60)),$((n+2))p" build.log
       - uses: actions/upload-artifact@v4
         with:
           name: flappybird-apk
